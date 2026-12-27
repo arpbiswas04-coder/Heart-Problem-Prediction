@@ -1,0 +1,45 @@
+name: Publish Heartlab dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - results/index.html
+      - results/ecg/*.png
+      - results/ecg_ns/*.png
+      - results/mri/overlay.png
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect the dashboard and its images
+        run: |
+          mkdir -p site/{ecg,ecg_ns,mri}
+          cp results/index.html site/
+          for model in ecg ecg_ns; do
+            cp results/"$model"/{evaluation,strip}.png site/"$model"/
+          done
+          cp results/mri/overlay.png site/mri/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
