@@ -4,15 +4,15 @@
 
 Heartlab brings two cardiac imaging and signal-processing experiments into five Jupyter notebooks and an offline dashboard. The ECG experiment asks whether a second classifier can recover missed supraventricular beats while preserving performance on the other classes. The MRI experiment measures how closely a 3D U-Net can trace the left atrium.
 
-[Exploring ECGs](part1_ecg/notebooks/01_explore_data.ipynb) · [Improving recall](part1_ecg/notebooks/04_improving_recall.ipynb) · [Segmenting MRI scans](part2_mri/notebooks/01_segmenting_the_left_atrium.ipynb) · [Running locally](#running-locally)
+**[Open the live dashboard ↗](https://arpbiswas04-coder.github.io/Heart-Problem-Prediction/)** · [Exploring ECGs](part1_ecg/notebooks/01_explore_data.ipynb) · [Improving recall](part1_ecg/notebooks/04_improving_recall.ipynb) · [Segmenting MRI scans](part2_mri/notebooks/01_segmenting_the_left_atrium.ipynb) · [Running locally](#running-locally)
 
-![Heartlab dashboard showing the refined ECG model and a supraventricular waveform](docs/dashboard.png)
+[![Heartlab dashboard showing the refined ECG model and a supraventricular waveform](docs/dashboard.png)](https://arpbiswas04-coder.github.io/Heart-Problem-Prediction/)
 
 > **Educational use only.** These experiments have no clinical validation. The two datasets are independent and do not represent paired observations from the same patients.
 
 ## Exploring the dashboard
 
-Download or clone the repository, then open [results/index.html](results/index.html) in a browser. Keep the results folder together. The dashboard works offline without Python or a server.
+[Explore Heartlab on GitHub Pages](https://arpbiswas04-coder.github.io/Heart-Problem-Prediction/) or use it offline. For offline access, download or clone the repository, then open [results/index.html](results/index.html) in a browser. Keep the results folder together. The dashboard works offline without Python or a server.
 
 - **ECG analysis** — Switch between CNN v2 and the refined model. Select a true class and an outcome to inspect individual waveforms. Each model uses its own sample of up to 20 beats per class and outcome.
 - **Cardiac MRI** — Compare the scan, expert outline and model heatmap. Inspect validation Dice for each volume and across epochs.
@@ -36,7 +36,7 @@ The supplied test split contains **21,892 beats**, including 556 supraventricula
 
 ### Refining the N/S decision
 
-The first CNN processes 187 samples per beat and predicts one of five classes. Three additional CNNs with kernel widths of 3, 5 and 7 reconsider only normal and supraventricular predictions. They retain 11 positions along the waveform before classification.
+The first CNN uses three convolutional blocks with 32, 64 and 128 filters. It processes 187 samples per beat and predicts one of five classes. Three additional CNNs with kernel widths of 3, 5 and 7 reconsider only normal and supraventricular predictions. They retain 11 positions along the waveform before classification.
 
 The ensemble averages class scores and computes `S / (N + S)`. A validation search selected **0.235** as the decision threshold. The search limited normal-to-S errors to 65% of their initial validation count and required precision to hold for every class. Ventricular, fusion and unknown predictions stayed fixed by design.
 
@@ -46,7 +46,7 @@ The ensemble averages class scores and computes `S / (N + S)`. A validation sear
 
 ## Segmenting the left atrium
 
-A MONAI 3D U-Net trained on 16 labeled volumes and used four for checkpoint selection. The best checkpoint reached **0.7452 mean validation Dice at epoch 57** of 100. Each volume was resized to 96 × 96 × 64 voxels.
+The MRI notebook trains a MONAI 3D U-Net directly on Task02 Heart. It used 16 labeled volumes and used four for checkpoint selection. The best checkpoint reached **0.7452 mean validation Dice at epoch 57** of 100. Each volume was resized to 96 × 96 × 64 voxels.
 
 ![MRI slice alongside the cyan expert outline and the U-Net prediction heatmap](results/mri/overlay.png)
 
@@ -100,3 +100,5 @@ Edit [the HTML template](tools/dashboard.html), then run the builder from the pr
 ~~~
 
 The builder reads saved metrics and reuses the waveform examples embedded in the checked-in page. With the test CSV and both local prediction exports (`results/ecg/predictions.csv` and `results/ecg_ns/predictions.csv`), it resamples the examples. The page contains selected normalized waveforms and test row numbers. The full prediction files stay local. Running a notebook alone does not update the dashboard.
+
+GitHub Pages automatically publishes changes to the saved dashboard and its five images on `main` through the [deployment workflow](.github/workflows/pages.yml).
