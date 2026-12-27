@@ -1,0 +1,33 @@
+{
+  "epoch": 57,
+  "mean_dice": 0.745200514793396,
+  "size": [
+    96,
+    96,
+    64
+  ],
+  "train": [
+    "la_030.nii.gz",
+    "la_010.nii.gz",
+    "la_022.nii.gz",
+    "la_009.nii.gz",
+    "la_017.nii.gz",
+    "la_021.nii.gz",
+    "la_023.nii.gz",
+    "la_029.nii.gz",
+    "la_011.nii.gz",
+    "la_020.nii.gz",
+    "la_026.nii.gz",
+    "la_018.nii.gz",
+    "la_004.nii.gz",
+    "la_019.nii.gz",
+    "la_005.nii.gz",
+    "la_024.nii.gz"
+  ],
+  "validation": {
+    "la_014.nii.gz": 0.6075356006622314,
+    "la_016.nii.gz": 0.7978684306144714,
+    "la_003.nii.gz": 0.7272727489471436,
+    "la_007.nii.gz": 0.8481253981590271
+  }
+}

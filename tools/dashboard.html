@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heartlab · Cardiac model review</title>
+<style>
+:root{--ink:#261f29;--muted:#726973;--wine:#86253f;--line:#e7e2df;--paper:#f8f7f4;--rose:#f7e9eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1184px,91%);margin:auto}
+.bar,.row,nav,.brand,.tabs,.controls,.legend{display:flex;align-items:center;gap:16px}
+.bar,.row{justify-content:space-between}
+.bar{min-height:76px}
+.brand{font-size:23px;font-weight:650;letter-spacing:-1px;gap:9px}
+.brand svg{width:36px}
+button,select,summary{font:inherit;color:inherit;cursor:pointer}
+button,select{border:0;background:none;padding:0}
+button:hover,summary:hover{color:var(--wine)}
+:focus-visible{outline:3px solid #dc815a;outline-offset:3px}
+nav{gap:32px;align-self:stretch}
+nav button{border-bottom:3px solid transparent;color:var(--muted);font-size:14px;font-weight:600;padding:3px 5px 0}
+nav button[aria-pressed=true]{border-color:var(--wine);color:var(--wine)}
+.notes{font-size:14px;display:flex;gap:8px;align-items:center}
+.notes svg{width:18px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(38px,4vw,56px)/1.12 Georgia,serif;letter-spacing:-.047em}
+h2{font-size:21px;letter-spacing:-.6px;font-weight:600}
+.intro{margin:38px 0 26px;align-items:flex-end}
+.eyebrow,.micro{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:650}
+.eyebrow{color:var(--wine);margin-bottom:8px}
+.micro,small,.muted{color:var(--muted)}
+small{font-size:13px}
+.tabs{background:#ebe8e5;border-radius:12px;padding:4px;gap:2px}
+.tabs button{padding:9px 17px;border-radius:9px;color:#685f66;font-size:14px;font-weight:600}
+.tabs button[aria-pressed=true]{background:white;color:var(--wine);box-shadow:0 1px 4px #34243217}
+.panel,.stats{border:1px solid var(--line);border-radius:20px;background:white;box-shadow:0 3px 6px #35243104;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:22px 0}
+.stat{padding:0 28px;border-left:1px solid var(--line)}
+.stat:first-child{border:0}
+.stat span{display:block;color:var(--muted);font-size:14px;font-weight:500}
+.stat strong{font-size:clamp(28px,2.6vw,38px);letter-spacing:-1.5px;font-weight:550;line-height:1.4}
+.delta{display:inline-block;font-size:12px;color:#176a58;background:#e5f5ee;border-radius:7px;padding:3px 7px;margin-left:11px;vertical-align:6px}
+.review{display:grid;grid-template-columns:minmax(0,1fr) 320px;overflow:hidden}
+.monitor{display:flex;flex-direction:column;justify-content:space-between;min-width:0;color:white;padding:25px 30px 20px;background:radial-gradient(ellipse at 72% 65%,#562637,transparent 77%),#271b29}
+.monitor small,.monitor .micro{color:#dec6ce}
+.trace{width:100%;height:212px;display:block;overflow:visible;margin:18px 0 7px;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px),linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:16px 16px,16px 16px,80px 80px,80px 80px}
+#wave{stroke:#ff9b9f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ff779975)}
+.pulse{width:25px;vertical-align:middle;margin-right:10px}
+.axis{display:flex;justify-content:space-between;color:#c5aeb8;font:12px Consolas,monospace}
+.legend{margin-top:20px;font-size:13px;gap:25px;color:#e3cdd4;flex-wrap:wrap}
+.legend b{font-weight:600;color:white;margin-left:5px}
+.legend span:last-child{margin-left:auto}
+aside{padding:25px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+aside label{display:block;font-size:13px;font-weight:600}
+select{display:block;width:100%;border:1px solid #ded9d7;padding:10px;border-radius:9px;margin-top:6px;background:white;font-size:14px;font-weight:400}
+.controls{gap:10px}
+.controls button,.solid{border-radius:10px;padding:11px 17px;font-weight:600;font-size:14px;border:1px solid var(--line)}
+.controls button:last-child,.solid{background:var(--wine);color:white;flex:1;border-color:var(--wine)}
+.controls button:last-child:hover,.solid:hover{background:#66152e}
+.pad{padding:25px 30px}
+.tag{background:var(--rose);color:var(--wine);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:18px;text-align:right;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:14px 10px}
+th{color:var(--muted);font-size:13px;font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+tbody tr:last-child td{border-bottom:0}
+.key{display:inline-block;width:30px;text-align:center;padding:4px 0;border-radius:8px;margin-right:10px;color:var(--wine);background:var(--rose);font-weight:600}
+.track{display:inline-block;width:80px;background:#eee8e6;border-radius:8px;height:7px;margin-right:14px;vertical-align:middle}
+.track i{display:block;background:#ad5065;height:100%;border-radius:8px}
+details{border-top:1px solid var(--line);margin-top:16px;padding-top:17px}
+summary{font-weight:600;color:var(--wine)}
+img{display:block;max-width:100%;margin:18px auto}
+p{color:var(--muted);font-size:14px;max-width:85ch}
+details p,dialog p,.pad>p{margin-top:12px}
+footer{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;gap:20px;padding:6px 0 40px}
+dialog{max-width:min(500px,93%);border:0;border-radius:20px;padding:28px;color:var(--ink)}
+dialog::backdrop{background:#23152180}
+dialog button{margin-top:20px}
+[hidden]{display:none!important}
+#curve{display:block;width:100%;height:180px;margin:22px 0 10px;background:repeating-linear-gradient(#ede9e6 0 1px,transparent 1px 25%)}
+@media(max-width:1000px){.review{grid-template-columns:minmax(0,1fr) 260px}.delta{display:block;margin:0;width:fit-content}.legend{gap:10px}.legend span:last-child{margin-left:0}.stat{padding:0 16px}.monitor{padding:20px}.track{width:45px}}
+@media(max-width:760px){
+.bar{flex-wrap:wrap;padding-top:14px;gap:5px}nav{order:3;width:100%;justify-content:center;gap:25px}nav button{padding:12px}
+.intro{margin:24px 0 16px;align-items:start;flex-direction:column}.stats{grid-template-columns:1fr 1fr;gap:18px 0;padding:16px 0}
+.stat:nth-child(3){border:0}.stat span{font-size:13px}.review{grid-template-columns:1fr}.trace{height:155px}.monitor{padding:18px}.monitor h2{font-size:17px}.monitor small{font-size:11px}
+aside{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}aside>.row,.controls{grid-column:1/-1}select{font-size:13px;padding:9px 4px}
+.pad{padding:18px 14px}.track,.long{display:none}td,th{padding:11px 3px;font-size:12px}.key{margin:0}.tag{font-size:11px}.legend{font-size:12px;gap:6px 14px}.legend b{margin:0}.legend span{display:grid}footer{flex-direction:column;gap:4px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#86253f" d="M20 36C16 32 1 23 1 12 1 1 14-1 20 7 26-1 39 1 39 12 39 23 24 32 20 36Z"/><path d="M2 18h10l3-6 5 14 5-12 2 4h11" stroke="white" stroke-width="2.3" stroke-linejoin="round" fill="none"/></svg>Heartlab</div>
+<nav aria-label="Experiment"><button id="ecgTab" aria-pressed="true">ECG analysis</button><button id="mriTab" aria-pressed="false">Cardiac MRI</button></nav>
+<button class="notes" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1zM12 5v16"/></svg>Study notes</button>
+</div></header>
+<main class="wrap">
+<section id="ecgPage">
+<div class="row intro"><div><div class="eyebrow">MIT-BIH &nbsp; / &nbsp; Test split</div><h1>Heartbeat classification</h1></div>
+<div class="tabs" role="group" aria-label="Model"><button id="base" aria-pressed="false">CNN v2</button><button id="refined" aria-pressed="true">Refined model</button></div></div>
+<div class="stats" id="numbers"></div>
+<div class="panel review">
+<div class="monitor">
+<div class="row"><h2><svg class="pulse" viewBox="0 0 30 20" fill="none" stroke="#ff9b9f" stroke-width="2"><path d="M0 10h8l4-8 5 16 4-8h9"/></svg>ECG waveform</h2><small id="sample"></small></div>
+<svg class="trace" viewBox="0 0 930 200" preserveAspectRatio="none" role="img" aria-label="Normalized amplitude over 187 samples"><polyline id="wave" fill="none" vector-effect="non-scaling-stroke"/></svg>
+<div class="axis"><span>0</span><span>46</span><span>93</span><span>140</span><span>186</span></div>
+<div class="legend" aria-live="polite"><span>Actual <b id="actual"></b></span><span>Predicted <b id="prediction"></b></span><span>Score <b id="score"></b></span></div>
+</div>
+<aside><div class="row"><h2>Beat explorer</h2><small id="position"></small></div>
+<label>True class<select id="kind"></select></label>
+<label>Prediction<select id="match"><option value="1">Correct</option><option value="0">Incorrect</option></select></label>
+<div class="controls"><button id="prev" aria-label="Previous beat">←</button><button id="next">Next beat &nbsp; →</button></div></aside>
+</div>
+<div class="panel pad">
+<div class="row"><h2>Class performance</h2><span class="tag" id="badge"></span></div>
+<table aria-label="Per-class test metrics"><thead><tr><th>Class</th><th>Beats</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody id="classes"></tbody></table>
+<details><summary>Comparing both models</summary><p id="change"></p>
+<table><thead><tr><th>Class</th><th>V2 recall</th><th>New recall</th><th>V2 precision</th><th>New precision</th></tr></thead><tbody id="comparison"></tbody></table></details>
+<details><summary>Confusion matrix and waveform averages</summary><img id="matrix" alt="Confusion matrix and comparison of normal and ventricular beats"></details>
+<details><summary>Viewing a strip of selected beats</summary><img id="strip" alt="Ten beats with non-N predictions flagged"><p>These are separate beats placed side by side. Spacing has no timing meaning. Red flags indicate any prediction other than N, including unknown beats.</p></details>
+</div></section>
+<section id="mriPage" hidden>
+<div class="intro"><div class="eyebrow">Task02 Heart &nbsp; / &nbsp; Validation split</div><h1>Left atrium segmentation</h1></div>
+<div class="stats" id="mriStats"></div>
+<div class="panel pad"><div class="row"><h2>Segmentation review</h2><span class="tag">3D U-Net</span></div>
+<img src="mri/overlay.png" alt="Axial MRI with a cyan reference outline and predicted left atrium heatmap">
+<p>The slice shows the largest reference area in the first validation scan. Red to yellow indicates increasing model scores above 0.15. The Dice metric uses a threshold of 0.5 across the entire resized volume.</p></div>
+<div class="panel pad"><h2>Validation by scan</h2><table><thead><tr><th>Scan</th><th>Dice overlap</th></tr></thead><tbody id="cases"></tbody></table>
+<details><summary>Tracking validation Dice by epoch</summary><svg id="curve" viewBox="0 0 990 200" preserveAspectRatio="none" role="img" aria-label="Mean validation Dice over training, from zero to one"><polyline id="history" fill="none" stroke="#86253f" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="row"><small>Epoch 1</small><small id="peak"></small><small id="last"></small></div></details>
+<p>The four validation scans also determined the best checkpoint. These results may overestimate performance on independent scans.</p></div>
+</section>
+<footer><span>Heartlab &nbsp; / &nbsp; Educational research</span><span>For learning only. No clinical use.</span></footer>
+</main>
+<dialog aria-labelledby="about"><h2 id="about">Study notes</h2>
+<p><b>ECG.</b> Each trace contains 187 normalized samples from one isolated beat. The explorer shows up to 20 examples per class and outcome, sampled separately for each model. Row numbers are zero-based. Patients may overlap between training and testing.</p>
+<p><b>Scores.</b> The refined model reconsiders only N and S decisions. Their scores are relative to these two classes. Other scores are CNN softmax outputs. All are uncalibrated.</p>
+<p><b>MRI.</b> The model segments the left atrium. A Dice score of 1 means perfect overlap with the reference mask. The images are separate from the ECG dataset.</p>
+<button class="solid" onclick="this.closest('dialog').close()">Close notes</button></dialog>
+<script id="study" type="application/json">__STUDY__</script>
+<script>
+const el = id => document.getElementById(id);
+const data = JSON.parse(el('study').textContent);
+const labels = {N:'Normal', S:'Supraventricular', V:'Ventricular', F:'Fusion', Q:'Unknown'};
+const percent = x => (100*x).toFixed(2)+'%';
+const stat = (name,value,note='') => '<div class="stat"><span>'+name+'</span><strong>'+value+'</strong>'+note+'</div>';
+const bar = value => '<span class="track"><i style="width:'+percent(value)+'"></i></span>';
+const label = k => '<span class="key" title="'+labels[k]+'">'+k+'</span><span class="long">'+labels[k]+'</span>';
+const cells = values => '<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const pressed = (id,state) => el(id).setAttribute('aria-pressed',String(state));
+let folder, pos=0;
+for(const [k,name] of Object.entries(labels)) el('kind').add(new Option(k+' · '+name,k));
+el('kind').value='S';
+function draw(){
+  const k=el('kind').value;
+  const group=data.examples[folder+k+el('match').value];
+  pos=(pos+group.length)%group.length;
+  const [id,p,s,trace]=group[pos];
+  el('sample').textContent='Test row '+id;
+  el('position').textContent=(pos+1)+' / '+group.length;
+  el('actual').textContent=labels[k];
+  el('prediction').textContent=labels[p];
+  el('score').textContent=s.toFixed(1)+'%';
+  el('wave').setAttribute('points',trace.map((v,j)=>(j*5)+','+(190-v*180)).join(' '));
+}
+function reset(){pos=0;draw()}
+el('kind').onchange=el('match').onchange=reset;
+el('next').onclick=()=>{pos++;draw()};
+el('prev').onclick=()=>{pos--;draw()};
+function selectModel(refined){
+  folder=refined?'ecg_ns':'ecg';
+  const r=data[folder].report;
+  pressed('base',!refined);pressed('refined',refined);
+  const gain=((r.S.recall-data.ecg.report.S.recall)*100).toFixed(2);
+  el('numbers').innerHTML=stat('Test accuracy',percent(r.accuracy))+
+    stat('S recall',percent(r.S.recall),refined?'<b class="delta" title="Percentage points gained over CNN v2">↑ '+gain+' pp</b>':'')+
+    stat('Macro F1',r['macro avg']['f1-score'].toFixed(3))+
+    stat('Test beats',r['macro avg'].support.toLocaleString('en-US'));
+  el('badge').textContent=refined?'Refined model':'CNN v2';
+  el('classes').innerHTML=Object.keys(labels).map(k=>{
+    const a=r[k];
+    return cells([label(k),a.support.toLocaleString('en-US'),percent(a.precision),bar(a.recall)+percent(a.recall),a['f1-score'].toFixed(3)]);
+  }).join('');
+  el('matrix').src=folder+'/evaluation.png';
+  el('strip').src=folder+'/strip.png';
+  reset();
+}
+el('base').onclick=()=>selectModel(false);
+el('refined').onclick=()=>selectModel(true);
+el('change').textContent='Three CNNs reconsidered N and S predictions using a validation cutoff of '+data.ecg_ns.threshold+'. This changed '+data.ecg_ns.changed+' decisions on the test split. V, F and Q predictions stayed fixed.';
+el('comparison').innerHTML=Object.keys(labels).map(k=>{
+  const a=data.ecg.report[k],b=data.ecg_ns.report[k];
+  return cells([label(k),percent(a.recall),percent(b.recall),percent(a.precision),percent(b.precision)]);
+}).join('');
+selectModel(data.ecg_ns.accepted);
+const m=data.mri;
+el('mriStats').innerHTML=stat('Mean Dice',m.mean_dice.toFixed(4))+stat('Training scans',m.train.length)+stat('Validation scans',Object.keys(m.validation).length)+stat('Best epoch',m.epoch);
+el('cases').innerHTML=Object.entries(m.validation).map(([id,d])=>cells([id,bar(d)+d.toFixed(4)])).join('');
+el('history').setAttribute('points',data.history.map((d,i)=>i*990/(data.history.length-1)+','+(200-200*d)).join(' '));
+el('peak').textContent='Best at epoch '+m.epoch;
+el('last').textContent='Epoch '+data.history.length;
+function switchPage(mri){
+  el('ecgPage').hidden=mri;el('mriPage').hidden=!mri;
+  pressed('ecgTab',!mri);pressed('mriTab',mri);
+}
+el('ecgTab').onclick=()=>switchPage(false);
+el('mriTab').onclick=()=>switchPage(true);
+</script>
+</body></html>
